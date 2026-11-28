@@ -1,0 +1,23 @@
+## @file
+#  Mu-named libfdt wrappers for building UniXNU on a tianocore edk2 tree.
+##
+[Defines]
+  INF_VERSION    = 0x0001001B
+  BASE_NAME      = MuFdtCompat
+  FILE_GUID      = 8E1F2B44-6C3A-4D19-9E27-4A5B7C0D1234
+  MODULE_TYPE    = BASE
+  VERSION_STRING = 1.0
+  LIBRARY_CLASS  = MuFdtCompat
+
+[Sources]
+  MuFdtCompat.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+
+[LibraryClasses]
+  BaseLib
+  FdtLib
+
+[BuildOptions]
+  GCC:*_*_*_CC_FLAGS = -I$(WORKSPACE)/edk2/MdePkg/Library/BaseFdtLib/libfdt/libfdt

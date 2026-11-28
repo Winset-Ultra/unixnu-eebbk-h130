@@ -1,0 +1,15 @@
+diff --git a/F11/sweet.dsc b/F11/sweet.dsc
+index 21ca4db..ff2ffe1 100644
+--- a/F11/sweet.dsc
++++ b/F11/sweet.dsc
+@@ -155,8 +155,8 @@
+   gF11TokenSpaceGuid.PcdMipiFrameBufferAddress|0x9c000000
+ 
+ 
+-  gF11TokenSpaceGuid.PcdMipiFrameBufferWidth|1080
+-  gF11TokenSpaceGuid.PcdMipiFrameBufferHeight|2400
++  gF11TokenSpaceGuid.PcdMipiFrameBufferWidth|1600
++  gF11TokenSpaceGuid.PcdMipiFrameBufferHeight|2176
+ 
+   gEfiMdeModulePkgTokenSpaceGuid.PcdAcpiExposedTableVersions|0x20
+ 

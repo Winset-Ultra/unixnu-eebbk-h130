@@ -1,0 +1,30 @@
+diff --git a/BaseTools/Source/Python/build/build.py b/BaseTools/Source/Python/build/build.py
+index 51fb1f43..dd746c46 100755
+--- a/BaseTools/Source/Python/build/build.py
++++ b/BaseTools/Source/Python/build/build.py
+@@ -55,7 +55,24 @@ from PatchPcdValue.PatchPcdValue import PatchBinaryFile
+ 
+ import Common.GlobalData as GlobalData
+ from GenFds.GenFds import GenFds, GenFdsApi
+-import multiprocessing as mp
++import threading as _threading
++import queue as _queue
++class _MpShim:
++    """This sandbox has no POSIX semaphores (/dev/shm is empty and sem_open
++    fails), so multiprocessing.Queue and multiprocessing.Lock cannot be
++    created. edk2 only uses them to pass log records between the build
++    threads and to guard one file, so a thread-safe queue and a threading
++    lock are equivalent here."""
++    @staticmethod
++    def Queue(maxsize=0):
++        return _queue.Queue(maxsize)
++    @staticmethod
++    def Lock():
++        return _threading.Lock()
++    @staticmethod
++    def Event():
++        return _threading.Event()
++mp = _MpShim()
+ from multiprocessing import Manager
+ from AutoGen.DataPipe import MemoryDataPipe
+ from AutoGen.ModuleAutoGenHelper import WorkSpaceInfo, PlatformInfo

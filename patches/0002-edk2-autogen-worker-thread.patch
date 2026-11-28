@@ -1,0 +1,49 @@
+diff --git a/BaseTools/Source/Python/AutoGen/AutoGenWorker.py b/BaseTools/Source/Python/AutoGen/AutoGenWorker.py
+index 0ba2339b..7cfff196 100755
+--- a/BaseTools/Source/Python/AutoGen/AutoGenWorker.py
++++ b/BaseTools/Source/Python/AutoGen/AutoGenWorker.py
+@@ -5,7 +5,23 @@
+ # SPDX-License-Identifier: BSD-2-Clause-Patent
+ #
+ from __future__ import absolute_import
+-import multiprocessing as mp
++import threading as _threading
++import queue as _queue
++class _MpShim:
++    """No POSIX semaphores here, so real multiprocessing.Queue/Process cannot
++    start. edk2 only uses the workers to run ModuleAutoGen bodies and hand log
++    records back, which threads do just as well in one process."""
++    Process = _threading.Thread
++    @staticmethod
++    def Queue(maxsize=0):
++        return _queue.Queue(maxsize)
++    @staticmethod
++    def Lock():
++        return _threading.Lock()
++    @staticmethod
++    def Event():
++        return _threading.Event()
++mp = _MpShim()
+ import threading
+ from Common.Misc import PathClass
+ from AutoGen.ModuleAutoGen import ModuleAutoGen
+@@ -199,10 +215,17 @@ class AutoGenWorkerInProcess(mp.Process):
+             GlobalData.gGlobalDefines = self.data_pipe.Get("G_defines")
+             GlobalData.gCommandLineDefines = self.data_pipe.Get("CL_defines")
+             GlobalData.gCommandMaxLength = self.data_pipe.Get('gCommandMaxLength')
+-            os.environ._data = self.data_pipe.Get("Env_Var")
++            # Threads share the parent's os.environ: replacing its backing
++            # dict with str values breaks subprocess (os.environb wants
++            # bytes) and would also clobber the parent. The environment is
++            # already correct in this process.
++            pass
+             GlobalData.gWorkspace = workspacedir
+             GlobalData.gDisableIncludePathCheck = False
+-            GlobalData.gFdfParser = self.data_pipe.Get("FdfParser")
++            # Keep the parent's FdfParser: the worker runs as a thread in the
++            # same process, and the pickled copy in the data pipe is not a
++            # usable FdfParser (GenFds then fails on it).
++            _ = self.data_pipe.Get("FdfParser")
+             GlobalData.gDatabasePath = self.data_pipe.Get("DatabasePath")
+ 
+             GlobalData.gUseHashCache = self.data_pipe.Get("UseHashCache")

@@ -1,0 +1,9 @@
+# Build outputs: reproducible from tools/ + patches/
+*.img
+*.fd
+*.efi
+*.dts
+
+# Python
+__pycache__/
+*.pyc

@@ -1,0 +1,30 @@
+# Boot entries to merge into the payload's \EFI\UniXNU\unixnu.toml.
+#
+# UniXNU can only *start* things through UEFI, and Android is not a UEFI
+# payload: the stock ABL boots it from the active slot. So "Android" here is a
+# handoff entry. `reset` is what reaches Android when UniXNU was started with
+# `fastboot boot` (one shot, active slot untouched) or from a slot that is not
+# active. See README.md for the other cases.
+
+[[entry]]
+id = "android"
+title = "Android"
+type = "action"
+action = "reset"
+
+# A real chainload: any EFI image present on the payload volume.
+[[entry]]
+id = "other"
+title = "Other"
+type = "efi"
+path = "Payloads/BOOTAA64.EFI"
+
+# Ask first. The countdown never boots an entry with `confirm`, so this cannot
+# fire on its own; Enter confirms and any other key cancels.
+#
+# [[entry]]
+# id = "android"
+# title = "Android"
+# type = "action"
+# action = "reset"
+# confirm = "Leave UniXNU and boot Android?"
